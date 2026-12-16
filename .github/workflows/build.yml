@@ -1,10 +1,10 @@
 name: 상품 자료 갱신
 
-# 매일 새벽 4시(한국 시간)에 쇼핑몰 공개 화면을 읽어 data.json을 새로 만들고 GitHub Pages에 올림.
-# 실패하면 어제 자료가 그대로 남고, 3일 넘게 실패하면 쇼핑몰의 필터 버튼이 스스로 숨겨짐(filter.js의 STALE).
+# 6시간마다(한국 시간 4시·10시·16시·22시) 쇼핑몰 공개 화면을 읽어 data.json을 새로 만들고 GitHub Pages에 올림.
+# 실패하면 앞선 자료가 그대로 남고, 3일 넘게 실패하면 쇼핑몰의 필터 버튼이 스스로 숨겨짐(filter.js의 STALE).
 on:
   schedule:
-    - cron: '0 19 * * *'
+    - cron: '0 1,7,13,19 * * *'
   workflow_dispatch:
   push:
     branches: [main]

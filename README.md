@@ -7,7 +7,7 @@
 | `loader.html` | 스킨 `/_idio/inc/common.html` 맨 끝에 넣는 블록. 정렬방식 옆에 필터 버튼만 그림 |
 | `filter.js` | 버튼을 누르면 불려 오는 필터 본체. 선택 판, 걸러진 목록, VIEW MORE·번호 페이지, 뒤로 가기 복원 |
 | `build.py` | 쇼핑몰 공개 화면을 읽어 `data.json`(상품·분류·색상)과 `report.json`(점검표)을 만듦 |
-| `.github/workflows/build.yml` | 매일 새벽 4시에 `build.py`를 돌리고 GitHub Pages에 올림 |
+| `.github/workflows/build.yml` | 6시간마다(4시·10시·16시·22시) `build.py`를 돌리고 GitHub Pages에 올림 |
 
 ## 자주 하는 일
 
@@ -18,4 +18,4 @@
 
 ## 정한 것 (2026-12-16)
 
-색상·가격만(사이즈 없음) · 분류 목록에만(검색 결과 제외) · 하루 한 번 갱신 · 필터 결과에 찜 버튼과 MD CHOICE·NEW 배지 없음 · 폰은 아래에서 올라오는 판, PC는 막대 아래에 펼쳐지는 판.
+색상·가격만(사이즈 없음) · 분류 목록에만(검색 결과 제외) · 6시간마다 갱신 · 필터 결과에 찜 버튼과 MD CHOICE·NEW 배지 없음 · 폰은 아래에서 올라오는 판, PC는 막대 아래에 펼쳐지는 판.
