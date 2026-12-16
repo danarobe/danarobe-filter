@@ -1,0 +1,46 @@
+name: 상품 자료 갱신
+
+# 매일 새벽 4시(한국 시간)에 쇼핑몰 공개 화면을 읽어 data.json을 새로 만들고 GitHub Pages에 올림.
+# 실패하면 어제 자료가 그대로 남고, 3일 넘게 실패하면 쇼핑몰의 필터 버튼이 스스로 숨겨짐(filter.js의 STALE).
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # 코드만 고쳐 올렸을 때(push)는 자료를 다시 만들지 않고 그대로 배포
+      - name: 상품 자료 새로 만들기
+        if: github.event_name != 'push'
+        run: python3 build.py
+      - name: 자료 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json report.json
+          git diff --cached --quiet || git commit -m "상품 자료 갱신"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
