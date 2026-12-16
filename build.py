@@ -11,7 +11,7 @@ UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Appl
 # 색상 계열: 옵션 값에 아래 낱말이 들어 있으면 그 계열. 한 값이 여러 계열에 들 수 있음(아이보리+레드)
 # ponytail: 낱말 규칙. report.json의 unmapped에 새 색 이름이 보이면 여기 낱말만 추가. 틀리는 게 많아지면 상품별 지정표로 바꿀 것
 COLORS = [
-    ("블랙", "#151515", ["블랙", "검정", "먹색", "흑청"]),
+    ("블랙", "#151515", ["블랙", "검정", "먹색", "흑청", "black"]),
     ("아이보리", "#f6f1e7", ["아이보리", "화이트", "크림", "밀크", "백멜란지"]),
     ("베이지", "#d9c4a5", ["베이지", "오트", "카멜", "샌드"]),
     ("브라운", "#7b5437", ["브라운", "모카", "코코"]),
@@ -34,6 +34,7 @@ def colors(s):
 
 
 assert colors("아이보리+레드") == [1, 8] and colors("딥 차콜") == [4] and colors("콤비") == []
+assert colors("스완 플리츠 니트 원피스 (black)") == [0] and colors("푸들 퍼 가디건") == []
 assert NOT_COLOR.search("S (55~77)") and NOT_COLOR.search("240") and not NOT_COLOR.search("피스타치오")
 
 
@@ -65,11 +66,11 @@ def main():
     cats_meta = json.loads(get(f"{SITE}/exec/front/Product/SubCategory"))
     prods, cats = {}, {}
     for c in cats_meta:
-        cno, page, order = c["cate_no"], 1, []
+        cno, page, order = int(c["cate_no"]), 1, []
         while True:
             d = json.loads(get(f"{SITE}/exec/front/Product/ApiProductNormal?cate_no={cno}&supplier_code=S0000000&count=100&bInitMore=F&page={page}"))["rtn_data"]
             for it in d.get("data") or []:
-                no = it["product_no"]
+                no = int(it["product_no"])
                 order.append(no)
                 if no not in prods:
                     prods[no] = {
@@ -104,7 +105,8 @@ def main():
                 if not c and not NOT_COLOR.search(v.strip()):
                     unmapped[v] = unmapped.get(v, 0) + 1
         # 필터에 걸리는 색 = 지금 살 수 있는 색. 전부 품절이면 품절 표시와 함께 모든 색에 걸리게 둠
-        p["c"] = sorted(instock or every)
+        # 옵션에 색 이름이 없는 단색 상품은 상품명에 적힌 색으로 대신함: "(black)", "흑청 데님", "모카 퍼 블로퍼"
+        p["c"] = sorted(instock or every) or colors(p["t"].lower())
 
     with cf.ThreadPoolExecutor(4) as ex:
         list(ex.map(fill, prods.values()))
