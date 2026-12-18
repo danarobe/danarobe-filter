@@ -43,5 +43,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # 올린 묶음이 GitHub에 등록되기 전에 배포가 찾으면 "묶음 없음"으로 실패함(12/16·12/17) → 잠깐 기다림
+      - run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v4
